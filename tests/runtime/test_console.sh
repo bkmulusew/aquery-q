@@ -14,6 +14,16 @@
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT" || exit 1
+
+# The L binary: $L_BIN if set (an absolute path), otherwise the one in bin/
+# for this system: l_m64 on a Mac, l_l64 on Linux (not shipped, see README).
+if [ -z "$L_BIN" ]; then
+    case "$(uname -s)" in
+        Linux) L_BIN=bin/l_l64 ;;
+        *)     L_BIN=bin/l_m64 ;;
+    esac
+fi
+export L_BIN
 DIR=tests/runtime/console
 TMP=${TMPDIR:-/tmp}/aqc_console.$$
 mkdir -p "$TMP"
@@ -26,8 +36,8 @@ normalize() {
 }
 
 # 1. q lines: L alone, then L with aquery.q (and so the hook) loaded.
-bin/l_m64 < "$DIR/q_lines.txt" 2>&1 | normalize > "$TMP/q_plain.out"
-bin/l_m64 aquery.q < "$DIR/q_lines.txt" 2>&1 | normalize > "$TMP/q_hook.out"
+"$L_BIN" < "$DIR/q_lines.txt" 2>&1 | normalize > "$TMP/q_plain.out"
+"$L_BIN" aquery.q < "$DIR/q_lines.txt" 2>&1 | normalize > "$TMP/q_hook.out"
 if cmp -s "$TMP/q_plain.out" "$TMP/q_hook.out"; then
     echo "passed: q lines print as in L's own console"
 else
@@ -37,7 +47,7 @@ else
 fi
 
 # 2. The AQuery session.
-bin/l_m64 aquery.q < "$DIR/aq_session.txt" 2>&1 | normalize > "$TMP/aq.out"
+"$L_BIN" aquery.q < "$DIR/aq_session.txt" 2>&1 | normalize > "$TMP/aq.out"
 if [ ! -f "$DIR/aq_session.expected" ]; then
     echo "FAIL: no $DIR/aq_session.expected yet; the session printed:"
     cat "$TMP/aq.out"

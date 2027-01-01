@@ -12,6 +12,20 @@
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT" || exit 1
 
+# The L binary: $L_BIN if set (an absolute path), otherwise the one in bin/
+# for this system: l_m64 on a Mac, l_l64 on Linux (not shipped, see README).
+if [ -z "$L_BIN" ]; then
+    case "$(uname -s)" in
+        Linux) L_BIN=bin/l_l64 ;;
+        *)     L_BIN=bin/l_m64 ;;
+    esac
+fi
+export L_BIN
+if ! command -v "$L_BIN" > /dev/null; then
+    echo "no L binary at $L_BIN: put one there or set L_BIN"
+    exit 1
+fi
+
 TEST_FILES="
 tests/lexer/test_lexer.q
 tests/lexer/test_golden.q
@@ -45,7 +59,7 @@ for t in $TEST_FILES; do
             fi ;;
         *)
             # </dev/null: if a script stops early, L would otherwise wait for input
-            if ! bin/l_m64 "$t" < /dev/null; then
+            if ! "$L_BIN" "$t" < /dev/null; then
                 status=1
             fi ;;
     esac

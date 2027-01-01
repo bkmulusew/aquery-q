@@ -259,13 +259,16 @@
   if[x < 0; :"-",.aqc.ast.javaDouble neg x];
   if[x = 0; :"0.0"];
   if[(x >= 0.001) and x < 1e7; :.aqc.ast.shortestDecimal x];
-  / scientific: x = mantissa * 10^exponent, with 1 <= mantissa < 10
-  exponent:floor 10 xlog x;
-  mantissa:x % 10 xexp exponent;
-  / xlog can be a hair off for exact powers of 10; correct for that
-  if[mantissa >= 10; mantissa%:10; exponent+:1];
-  if[mantissa < 1; mantissa*:10; exponent-:1];
-  (.aqc.ast.shortestDecimal mantissa),"E",string exponent};
+  / scientific: take the digits of x itself and move the point behind the
+  / first digit that is not 0. (Dividing x by a power of 10 first would round
+  / it: on Linux 0.0001 came out as 1.0000000000000002E-4.)
+  txt:.aqc.ast.shortestDecimal x;          / 0.00012 -> "0.00012"
+  ds:txt except ".";                       / "000012"
+  nonZero:where not ds = "0";              / 4 5
+  exponent:((txt?".") - 1) - first nonZero;    / (1 - 1) - 4 = -4
+  ds:(first nonZero) _ (1 + last nonZero)#ds;  / "12"
+  rest:1 _ ds;
+  (1#ds),".",($[0 = count rest; (),"0"; rest]),"E",string exponent};
 
 
 / ---------------------------------------------------------------------------

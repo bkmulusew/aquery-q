@@ -2,7 +2,8 @@
 # expect (installed with macOS) runs L in a pseudo-terminal, sends the
 # keys, and waits for the text it expects. Used by tests/runtime/test_console.sh.
 set timeout 20
-spawn bin/l_m64 aquery.q
+if {[info exists env(L_BIN)]} { set l $env(L_BIN) } else { set l bin/l_m64 }
+spawn $l aquery.q
 expect "l>"
 send {t:([] a:1 2 3)}
 send "\r"
