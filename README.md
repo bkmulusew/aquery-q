@@ -25,7 +25,8 @@ a b
 
 ## Requirements
 
-- A Mac with Apple silicon. The L binary that ships in `bin/l_m64` is built for macOS arm64.
+- A Mac with Apple silicon: the L binary that ships in `bin/l_m64` is built for macOS arm64.
+- Or Linux on x86-64: download L (`l_l64`, for example the `lin-avx2` build) from [lv1.sh/download](https://lv1.sh/download), save it as `bin/l_l64`, run `chmod +x bin/l_l64`, and use `bin/l_l64` wherever this README says `bin/l_m64`. Tested with L 20261220 and 20261228.
 - Nothing else to install. (Java is only needed to rebuild the expected test outputs in `tools/`.)
 
 ## Getting started
@@ -198,7 +199,7 @@ More AQuery programs, from small snippets to full benchmarks, are in [`tests/inp
 >
 > - **Triggers don't run yet.** `CREATE TRIGGER` compiles, but the next `INSERT` into its table fails in L with `'type`.
 > - **The `-p` graph flag doesn't work in L.** L reads `-p` as its port option. The graph code itself (`src/ast/dot.q`) is tested.
-> - **No type checker or query optimizer yet.** Both are planned for the next version.
+> - **No query optimizer yet.** It is planned for version 8; the order and join analysis it needs is in `src/analysis`.
 > - Joins are `JOIN ... USING` only, and keywords must be all upper or all lower case (`SELECT` or `select`, not `Select`). Words like `before` are keywords and can't be column names.
 > - Timestamps can't have fractions of a second.
 
@@ -231,7 +232,7 @@ aquery-q/
 sh tests/run_tests.sh
 ```
 
-The script runs all 12 test files in L and ends with `ALL TESTS PASSED` (exit status 0) or lists what failed. There are about 1,700 checks:
+The script runs all 19 test files in L (`bin/l_m64` on a Mac, `bin/l_l64` on Linux, or the binary in `$L_BIN`) and ends with `ALL TESTS PASSED` (exit status 0) or lists what failed. There are about 1,700 checks:
 
 | Level           | What is compared                                                                                            | Checks               |
 | --------------- | ----------------------------------------------------------------------------------------------------------- | -------------------- |

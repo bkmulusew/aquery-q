@@ -181,6 +181,10 @@ tree:{[src] .aqc.ast.format[0;"";(.aqc.parse.parseRule[.aqc.parse.expr;src])`nod
 .test.check["javaDouble 1e7"; .aqc.ast.javaDouble 1e7; "1.0E7"];
 .test.check["javaDouble 1.25e8"; .aqc.ast.javaDouble 1.25e8; "1.25E8"];
 .test.check["javaDouble 0.0001"; .aqc.ast.javaDouble 0.0001; "1.0E-4"];
+.test.check["javaDouble 0.00098"; .aqc.ast.javaDouble 0.00098; "9.8E-4"];
+.test.check["javaDouble 5.4e-5"; .aqc.ast.javaDouble 5.4e-5; "5.4E-5"];
+.test.check["javaDouble 1.2345e-7"; .aqc.ast.javaDouble 1.2345e-7; "1.2345E-7"];
+.test.check["javaDouble 1.2345e15"; .aqc.ast.javaDouble 1.2345e15; "1.2345E15"];
 
 / two nodes with the same keys in one list (q may store it as a table)
 twoIds:.aqc.ast.append[.aqc.ast.append[();.aqc.ast.id "a"];.aqc.ast.id "b"];
